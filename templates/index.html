@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR-Tube — YouTube QR Generator</title>
+  <meta name="description" content="Instantly generate premium QR codes for any YouTube video. Download as SVG or share as PNG." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Background elements -->
+  <div class="bg-layer">
+    <div class="bg-glow bg-glow--red"></div>
+    <div class="bg-glow bg-glow--dark"></div>
+    <div class="bg-grid"></div>
+    <div class="bg-noise"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header__inner">
+      <div class="logo">
+        <div class="logo__icon">
+          <svg width="28" height="20" viewBox="0 0 28 20" fill="none">
+            <rect width="28" height="20" rx="5" fill="#FF0000"/>
+            <polygon points="11,5 21,10 11,15" fill="white"/>
+          </svg>
+        </div>
+        <span class="logo__text">QR<span class="logo__tube">-Tube</span></span>
+      </div>
+      <div class="header__tag">Free · No Sign-up</div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero__badge">
+        <span class="badge__dot"></span>
+        YouTube QR Generator
+      </div>
+      <h1 class="hero__title">
+        Scan to Watch.<br />
+        <span class="hero__title--accent">Instantly.</span>
+      </h1>
+      <p class="hero__subtitle">
+        Paste any YouTube URL and generate a high-resolution QR code in seconds.
+      </p>
+    </section>
+
+    <!-- Input Card -->
+    <section class="input-section">
+      <div class="card card--input">
+        <div class="card__label">YouTube URL</div>
+        <div class="input-group">
+          <div class="input-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M10 1.667C5.4 1.667 1.667 5.4 1.667 10S5.4 18.333 10 18.333 18.333 14.6 18.333 10 14.6 1.667 10 1.667zM8.333 13.75V6.25L13.75 10l-5.417 3.75z" fill="#FF0000"/>
+            </svg>
+          </div>
+          <input
+            type="url"
+            id="youtubeUrl"
+            class="url-input"
+            placeholder="https://youtube.com/watch?v=..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="clearBtn" class="clear-btn" aria-label="Clear input" style="display:none;">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorMsg" class="error-msg" aria-live="polite"></div>
+
+        <!-- Generate Button -->
+        <button id="generateBtn" class="generate-btn">
+          <span class="generate-btn__text">Generate QR Code</span>
+          <span class="generate-btn__icon">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <rect x="1" y="1" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="11" y="1" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="1" y="11" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="12.5" y="11.5" width="3" height="3" rx="0.5" fill="currentColor"/>
+              <rect x="11" y="11" width="2" height="2" rx="0.3" fill="currentColor"/>
+              <rect x="15" y="15" width="2" height="2" rx="0.3" fill="currentColor"/>
+            </svg>
+          </span>
+          <div class="generate-btn__loader" id="loader">
+            <div class="spinner"></div>
+          </div>
+        </button>
+
+        <!-- Examples -->
+        <div class="examples">
+          <span class="examples__label">Try an example:</span>
+          <button class="example-pill" data-url="https://www.youtube.com/watch?v=dQw4w9WgXcQ">Rick Roll</button>
+          <button class="example-pill" data-url="https://youtu.be/jNQXAC9IVRw">First YouTube Video</button>
+          <button class="example-pill" data-url="https://www.youtube.com/shorts/abc123def45">YT Short</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result Section -->
+    <section class="result-section" id="resultSection" aria-live="polite">
+      <div class="result-container" id="resultContainer">
+
+        <!-- QR Preview Card -->
+        <div class="card card--result">
+          <div class="card__header">
+            <div class="card__title">
+              <div class="success-dot"></div>
+              QR Code Ready
+            </div>
+            <div class="card__url-chip" id="urlChip"></div>
+          </div>
+
+          <!-- QR Display -->
+          <div class="qr-stage">
+            <div class="qr-frame">
+              <div class="qr-corner qr-corner--tl"></div>
+              <div class="qr-corner qr-corner--tr"></div>
+              <div class="qr-corner qr-corner--bl"></div>
+              <div class="qr-corner qr-corner--br"></div>
+              <div class="qr-display" id="qrDisplay"></div>
+            </div>
+            <div class="qr-meta">
+              <span class="qr-badge">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <circle cx="6" cy="6" r="5.5" stroke="#22c55e" stroke-width="1"/>
+                  <path d="M3.5 6l1.5 1.5L8.5 4" stroke="#22c55e" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                High Error Correction
+              </span>
+              <span class="qr-badge">SVG Vector</span>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="actions">
+            <button class="action-btn action-btn--primary" id="downloadSvgBtn">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M8 2v8M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              Download SVG
+            </button>
+            <button class="action-btn action-btn--secondary" id="downloadPngBtn">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M8 2v8M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              Download PNG
+            </button>
+            <button class="action-btn action-btn--share" id="sharePngBtn">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <circle cx="12" cy="3" r="1.5" stroke="currentColor" stroke-width="1.3"/>
+                <circle cx="4" cy="8" r="1.5" stroke="currentColor" stroke-width="1.3"/>
+                <circle cx="12" cy="13" r="1.5" stroke="currentColor" stroke-width="1.3"/>
+                <path d="M5.5 7l5-3M5.5 9l5 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+              Share Image
+            </button>
+            <button class="action-btn action-btn--ghost" id="newQrBtn">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M2 8c0-3.3 2.7-6 6-6 2 0 3.8.97 4.9 2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M14 8c0 3.3-2.7 6-6 6-2 0-3.8-.97-4.9-2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M11 2.5l2 1.5-1.5 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M5 13.5l-2-1.5 1.5-2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              New QR
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Hidden PNG anchor for download -->
+  <a id="pngDownloadLink" style="display:none;"></a>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
